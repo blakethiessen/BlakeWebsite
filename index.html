@@ -1,224 +1,331 @@
 <!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>Home | Blake Thiessen</title>
     <meta charset="utf-8">
-    <link rel=StyleSheet href="style.css">
-    <!--<script src="jquery.js"></script>-->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="scripts/quadrantAnimation.js"></script>
-    <script src="scripts/colorSchemeGenerator.js"></script>
-    <script src="scripts/main.js"></script>
-    <script type="text/javascript">
+    <title>Blake Thiessen</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Blake Thiessen teaches swing dancing, makes games, plays guitar and mixes craft cocktails.">
+    <meta name="theme-color" content="#0d0d0e">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Blake Thiessen">
+    <meta property="og:description" content="Games, music, swing dancing and craft cocktails.">
+    <meta property="og:url" content="https://blakethiessen.com/">
+    <meta property="og:image" content="https://blakethiessen.com/media/share.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://blakethiessen.com/">
+    <link rel="icon" href="media/icon.svg" type="image/svg+xml">
 
-        var _gaq = _gaq || [];
-        _gaq.push(['_setAccount', 'UA-37682240-1']);
-        _gaq.push(['_trackPageview']);
+    <link rel="preload" href="fonts/RitaSmith.otf" as="font" type="font/otf" crossorigin>
+    <link rel="preload" href="fonts/LibreFranklin-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="media/loops.json" as="fetch" crossorigin>
+    <link rel="stylesheet" href="style.css">
 
-        (function() {
-            var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-            ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-            var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-        })();
-
+    <!-- The quadrants take over when scripts and WebGL work. If they don't start, the plain page below shows. -->
+    <script>
+        document.documentElement.classList.add('quadrants');
+        setTimeout(function () {
+            if (!window.quadrantsReady) document.documentElement.classList.remove('quadrants');
+        }, 8000);
     </script>
+    <script type="module" src="scripts/main.js"></script>
+    <link rel="modulepreload" href="scripts/geometry.js">
+    <link rel="modulepreload" href="scripts/layout.js">
+    <link rel="modulepreload" href="scripts/layer.js">
+    <link rel="modulepreload" href="scripts/press.js">
+    <link rel="modulepreload" href="scripts/media.js">
+    <link rel="modulepreload" href="scripts/stage.js">
+    <link rel="modulepreload" href="scripts/tree.js">
+    <link rel="modulepreload" href="scripts/input.js">
+    <link rel="modulepreload" href="scripts/router.js">
+    <link rel="modulepreload" href="scripts/colors.js">
+    <link rel="modulepreload" href="scripts/music.js">
+    <link rel="modulepreload" href="scripts/card.js">
 </head>
 <body>
-    <div id="wrapper">
-        <h2 id="topLeftHeader">Games</h2>
-        <h2 id="topRightHeader">Music</h2>
-        <h2 id="bottomLeftHeader">Swing</h2>
-        <h2 id="bottomRightHeader">Me</h2>
-        <div id="topLeftCover" class="quadrant quadrantCover"></div>
-        <div id="topRightCover" class="quadrant quadrantCover topRight"></div>
-        <div id="bottomLeftCover" class="quadrant quadrantCover bottomLeft"></div>
-        <div id="bottomRightCover" class="quadrant quadrantCover bottomRight"></div>
+<div id="app"></div>
 
-        <div id="topLeftContent" class="quadrantContent">
-            <div id="godFighterQuadrant" class="quadrant subQuadrant topRight">
-                <div class="gameTitleBlock">
-                    <img src="images/godFighter-logo.png" class="gameLogo">
-                    <div>
-                        <h3 class="gameSubTitle">3 vs 1 Competitive Sidescroller</h3>
-                    </div>
-                </div>
-                <a target="_blank" href="http://www.youtube.com/watch?v=ON8ILv4s8V4" class="gameLaunchButton">Video</a>
-                <div class="textBoxWrapper">
-                    <p class="textBox">
-                        3 Runners, each armed with unique abilities, must team up and traverse a deadly
-                         plain filled with a variety of traps, created in real-time by an all-powerful God.
-                    </p>
-                </div>
-            </div>
-            <div id="shiftQuadrant" class="quadrant subQuadrant bottomLeft">
-                <div class="gameTitleBlock">
-                    <img src="images/shift-logo.png" class="gameLogo">
-                    <div>
-                        <h3 class="gameSubTitle">2-Player Horror RPG</h3>
-                    </div>
-                </div>
-                <a target="_blank" href="http://shift-game.com" class="gameLaunchButton">Play</a>
-                <div class="textBoxWrapper">
-                    <p class="textBox">
-                        Strategically switch between two different versions of a world, one
-                        puzzling, and one dangerous, to escape the mysterious mansion.
-                    </p>
-                </div>
-            </div>
-            <div id="polyPongQuadrant" class="quadrant subQuadrant bottomRight">
-                <div class="gameTitleBlock">
-                    <img src="images/polyPong-logo.png" class="gameLogo">
-                    <div>
-                        <h3 class="gameSubTitle">A Cooperative Variation of Pong <i>(Prototype)</i></h3>
-                    </div>
-                </div>
-                <a target="_blank" href="http://www.youtube.com/watch?v=fqXbuMBxyfw" class="gameLaunchButton">Video</a>
-                <div class="textBoxWrapper">
-                    <p class="textBox">
-                        Stretch your awareness, controlling two different paddles in two simultaneous games of Pong.
-                    </p>
-                </div>
-            </div>
+<!--
+    Everything on the site lives here. A <section> inside a <section> is one layer deeper.
+
+    data-prints  clips printed on a home quadrant; commas separate the sets shown on each trip round the ring
+    data-media   the clip or photo for a quadrant inside a section
+    data-same-as show another section's page here too
+
+    Clip names come from media/loops.json. See README.md to add a section or a clip.
+-->
+<main id="content">
+    <header id="hello" data-photo="blake">
+        <h1>Blake Thiessen</h1>
+        <div class="body">
+            <p>
+                Hello! I'm a software engineer turned professional swing dance instructor, but also a gamer,
+                game developer, guitar player, craft cocktail enthusiast, and tennis player in my free time.
+            </p>
+            <p>
+                Find me on <a href="https://www.instagram.com/blakethie/" target="_blank" rel="me noopener">Instagram</a>
+                or <a href="https://www.facebook.com/blake.thiessen/" target="_blank" rel="me noopener">Facebook</a>.
+            </p>
         </div>
+    </header>
 
-        <div id="topRightContent" class="quadrantContent">
-            <div class="quadrant blakeandkurtBackground topLeft">
-                <div class="textBoxWrapper">
-                    <p class="textBox">
-                        I've played guitar since 2004 and have written and performed with various small groups. You can listen to some selections via the mp3 player below.
-                        My latest project is an acoustic duo with my buddy Kurt.
-                        <a target="_blank" href="http://www.blakeandkurt.com">Visit our website</a> and listen to our music.
-                    </p>
-                </div>
-            </div>
-            <div class="quadrant bottomLeft">
-                <div id="trackQuadrantWrapper">
-                    <div id="trackHeader">
-                        <div class="playingTrack">
-                            <h6 class="trackTitle"></h6>
-                            <p class="trackArtist"></p>
-                        </div>
-                        <audio id="musicPlayer" controls="controls">
-                            Your Browser doesn't support HTML5 audio.
-                            <source id="mp3_src" type="audio/mp3">
-                            <source id="ogg_src" type="audio/ogg">
-                        </audio>
-                    </div>
-                    <div id="trackList">
-                        <div id="0" class="musicTrack">
-                            <h6 class="trackTitle">Yellow (Coldplay Cover)</h6>
-                            <p class="trackArtist">Blake & Layla</p>
-                        </div>
-                        <div id="1" class="musicTrack">
-                            <h6 class="trackTitle">Stranger</h6>
-                            <p class="trackArtist">Blake & Layla</p>
-                        </div>
-                        <div id="2" class="musicTrack">
-                            <h6 class="trackTitle">Sugar</h6>
-                            <p class="trackArtist">Blake & Layla</p>
-                        </div>
-                        <div id="3" class="musicTrack">
-                            <h6 class="trackTitle">Off the Track</h6>
-                            <p class="trackArtist">Blake, Zach, Susie, & Michael</p>
-                        </div>
-                        <div id="4" class="musicTrack">
-                            <h6 class="trackTitle">SFS</h6>
-                            <p class="trackArtist">Blake</p>
-                        </div>
-                        <div id="5" class="musicTrack">
-                            <h6 class="trackTitle">Paleontology</h6>
-                            <p class="trackArtist">Matt, Kurt, & Blake</p>
-                        </div>
-                        <div id="6" class="musicTrack">
-                            <h6 class="trackTitle"><i>GodFighter</i> Game SoundTrack</h6>
-                            <p class="trackArtist">Blake</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="quadrant bottomRight">
-                <iframe src="https://www.youtube.com/embed/OxZSaBJMkBA"
-                        title="YouTube video player"
-                        frameborder="0"
-                        class="video"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-<!--                <iframe src="https://www.youtube.com/embed/y2r_-ykQ1_0?rel=0&wmode=transparent&start=215"-->
-<!--                        frameborder="0" class="video" allowfullscreen>-->
-<!--                    Your browsers doesn't support embedded YouTube videos.-->
-<!--                </iframe>-->
-            </div>
-        </div>
+    <section id="games" data-prints="polypong godfighter, cirque trading-cards">
+        <h2>Games</h2>
 
-        <div id="bottomLeftContent" class="quadrantContent">
-            <div id="swingGeneral" class="quadrant subQuadrant topRight">
-                <div class="textBoxWrapper">
-                    <p class="textBox">
-                        When I was in high school, my European History
-                        teacher played the film <a target="_blank" href="https://youtu.be/W7CLCYnhCjA?t=26">Swing Kids</a> for the class.
-                        The exuberant, yet classy dance scenes planted the seeds
-                        for my new year's resolution 4 years later to look for
-                        classes. I've been obsessed ever since. Whether
-                        it's teaching, social dancing, competing, listening to
-                        the music, or just geeking out about it's history, I just
-                        love everything about it.
-                    </p>
-                </div>
-            </div>
-            <div class="quadrant topLeft">
-                <iframe src="https://www.youtube.com/embed/dH1pBCL4EhY"
-                        class="video"
-                        title="YouTube video player"
-                        frameborder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            </div>
-            <div class="quadrant bottomRight">
-                <iframe src="https://www.youtube.com/embed/sQgrS7rHpNM"
-                        class="video"
-                        title="YouTube video player"
-                        frameborder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
-                </iframe>
-            </div>
-        </div>
+        <section id="godfighter" data-media="godfighter">
+            <h3>GodFighter</h3>
+            <p class="note">3 vs 1 sidescroller</p>
 
-        <div id="bottomRightContent" class="quadrantContent">
-            <div id="aboutMeGeneral" class="quadrant subQuadrant">
-                <div class="textBoxWrapper">
-                    <p class="textBox">
-                        Hello... my name is Blake and this is my personal website.
-                        I'm a software engineer turned professional swing dance instructor, but also a gamer,
-                        game developer, guitar player, craft cocktail enthusiast, and tennis player in my free time.
-                        Reach out to me <a target="_blank" href="https://www.facebook.com/blake.thiessen/">on Facebook</a>
-                        to chat!
-                    </p>
+            <section id="one-god" data-media="godfighter-god">
+                <h4>One god</h4>
+                <p class="note">Traps in real time</p>
+                <div class="body">
+                    <p>One player is an all-powerful god, filling the plain with a variety of traps, created in real time.</p>
                 </div>
-            </div>
-            <div id="aboutMeCocktails" class="quadrant subQuadrant topRight">
-                <div class="textBoxWrapper">
-                    <p class="textBox">
-                        Ever since I read Smuggler's Cove book about tiki mixology, I've been hooked on craft
-                        cocktails and punches. While I certainly enjoy drinking them, I find it even more fulfilling
-                        to create and share them with friends. Some of my favorites include
-                        <a target="_blank" href="https://punchdrink.com/recipes/scotty-schuders-missionarys-downfall/">Scotty Schuder's Missionary's Downfall</a>
-                        and the <a target="_blank" href="https://punchdrink.com/recipes/tribute-to-the-mai-kais-black-magic/">"Tribute" to the Mai Kai Black Magic.</a>.
-                    </p>
-                </div>
-            </div>
-            <div id="aboutMeGames" class="quadrant subQuadrant bottomLeft">
-                <div class="textBoxWrapper">
-                    <p class="textBox">
-                        I grew up playing video games since I was 4 or 5 years old. From 2003 to 2007, my dad opened a
-                        <a target="_blank" href='http://cyberscapearena.com/'>
-                        game center/internet cafe</a>, and as often as I could, I'd bring my
-                        friends to come play games like BF1942, Counter-Strike, WarCraft III, etc.
-                        Nowadays, I'll host LAN parties occasionally, but most of my gaming is with a group of buddies in StarCraft II.
-                    </p>
-                </div>
-            </div>
-        </div>
+            </section>
 
-        <div id="background"></div>
-        <h1 id="center">Blake Thiessen</h1>
-    </div>
+            <section id="three-runners" data-media="godfighter-runners">
+                <h4>Three runners</h4>
+                <p class="note">Unique abilities</p>
+                <div class="body">
+                    <p>Three runners, each armed with unique abilities, must team up and traverse the deadly plain.</p>
+                </div>
+            </section>
+
+            <section id="trailer" data-media="godfighter-logo">
+                <h4>Trailer</h4>
+                <p class="note">Three minutes long</p>
+                <div class="body">
+                    <p>
+                        Three runners, each armed with unique abilities, must team up and traverse a deadly plain filled
+                        with a variety of traps, created in real time by an all-powerful god.
+                    </p>
+                    <p><a class="video" href="https://www.youtube.com/watch?v=ON8ILv4s8V4">Watch the trailer</a></p>
+                </div>
+            </section>
+
+            <section id="soundtrack" data-media="godfighter">
+                <h4>Soundtrack</h4>
+                <p class="note">Original music</p>
+                <div class="body">
+                    <p>I wrote the music too.</p>
+                    <ol class="tracks">
+                        <li><a href="music/GodFighter-Soundtrack.mp3">GodFighter soundtrack</a> <span>Blake</span></li>
+                    </ol>
+                </div>
+            </section>
+        </section>
+
+        <section id="polypong" data-media="polypong">
+            <h3>PolyPong</h3>
+            <p class="note">Cooperative Pong</p>
+            <div class="body">
+                <p>Stretch your awareness, controlling two different paddles in two simultaneous games of Pong.
+                    This one is a prototype.</p>
+                <p><a class="video" href="https://www.youtube.com/watch?v=fqXbuMBxyfw">Watch the gameplay demo</a></p>
+            </div>
+        </section>
+
+        <section id="cirque" data-media="cirque">
+            <h3>Cirque</h3>
+            <p class="note">Physics brawler</p>
+            <div class="body">
+                <p>A 2–4 player physics brawler on a spinning circular arena.</p>
+                <p>
+                    I first made it in 2018 with a friend who did the art. Now I'm rebuilding it for the web, with
+                    online multiplayer to follow.
+                </p>
+            </div>
+        </section>
+
+        <section id="trading-cards" data-media="trading-cards">
+            <h3>Trading Cards</h3>
+            <p class="note">For swing dancers</p>
+            <div class="body">
+                <p>
+                    In the works: collect, customize, and compare cards of Swing &amp; Lindy Hop dancers on a
+                    3D table in a 1940s office.
+                </p>
+            </div>
+        </section>
+
+        <section id="shift" data-media="shift">
+            <h3>Shift</h3>
+            <p class="note">2-player horror RPG</p>
+            <div class="body">
+                <p>
+                    Strategically switch between two different versions of a world, one puzzling, and one dangerous, to
+                    escape the mysterious mansion.
+                </p>
+                <p><a class="button" href="https://shift-game.com" target="_blank" rel="noopener">Play Shift</a></p>
+            </div>
+        </section>
+
+        <section id="lan-days" data-media="lan">
+            <h3>LAN days</h3>
+            <p class="note">Where it all started</p>
+            <div class="body">
+                <p>
+                    I grew up playing video games since I was 4 or 5 years old. From 2003 to 2007, my dad opened a
+                    <a href="https://cyberscapearena.com/" target="_blank" rel="noopener">game center/internet cafe</a>, and
+                    as often as I could, I'd bring my friends to come play games like BF1942, Counter-Strike, WarCraft III, etc.
+                </p>
+                <p>
+                    Nowadays, I'll host LAN parties occasionally, but most of my gaming is with a group of buddies in
+                    StarCraft II.
+                </p>
+            </div>
+        </section>
+    </section>
+
+    <section id="music" data-prints="silhouettes, civil-war">
+        <h2>Music</h2>
+
+        <section id="gibraltar" data-media="gibraltar">
+            <h3>Old Man Gibraltar</h3>
+            <p class="note">Blake &amp; Kurt</p>
+            <div class="body">
+                <p>An acoustic performance in a tunnel.</p>
+                <p><a class="video" href="https://www.youtube.com/watch?v=WN-dzrsuY74">Watch the full video</a></p>
+            </div>
+        </section>
+
+        <section id="civil-war" data-media="civil-war">
+            <h3>Civil War</h3>
+            <p class="note">Blake &amp; Kurt</p>
+            <div class="body">
+                <p>An acoustic performance with guitar and cajón.</p>
+                <p><a class="video" href="https://www.youtube.com/watch?v=OxZSaBJMkBA">Watch the full video</a></p>
+            </div>
+        </section>
+
+        <section id="listen" data-media="silhouettes-2">
+            <h3>Listen</h3>
+            <p class="note">Seven tracks to play</p>
+            <div class="body">
+                <ol class="tracks">
+                    <li><a href="music/Yellow-ColdplayCover.mp3">Yellow (Coldplay cover)</a> <span>Blake &amp; Layla</span></li>
+                    <li><a href="music/Stranger.mp3">Stranger</a> <span>Blake &amp; Layla</span></li>
+                    <li><a href="music/Sugar.mp3">Sugar</a> <span>Blake &amp; Layla</span></li>
+                    <li><a href="music/OffTheTrack.mp3">Off the Track</a> <span>Blake, Zach, Susie &amp; Michael</span></li>
+                    <li><a href="music/SFS.mp3">SFS</a> <span>Blake</span></li>
+                    <li><a href="music/Paleontology.mp3">Paleontology</a> <span>Matt, Kurt &amp; Blake</span></li>
+                    <li><a href="music/GodFighter-Soundtrack.mp3">GodFighter soundtrack</a> <span>Blake</span></li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="blake-and-kurt" data-media="blake-and-kurt">
+            <h3>Blake &amp; Kurt</h3>
+            <p class="note">An acoustic duo</p>
+            <div class="body">
+                <p>
+                    I've played guitar since 2004 and have written and performed with various small groups, including an
+                    acoustic duo with my buddy Kurt.
+                </p>
+            </div>
+        </section>
+    </section>
+
+    <section id="swing" data-prints="shag lindy balboa, shag-2 lindy-2 balboa-2">
+        <h2>Swing</h2>
+
+        <section id="shag" data-media="shag">
+            <h3>Shag</h3>
+            <p class="note">Fast feet, 1920s and 30s</p>
+            <div class="body">
+                <p>
+                    Collegiate shag is the bouncy one: quick kicks and hops, danced close, made popular by college
+                    students in the 1930s.
+                </p>
+            </div>
+        </section>
+
+        <section id="lindy" data-media="lindy">
+            <h3>Lindy</h3>
+            <p class="note">Harlem, late 1920s</p>
+            <div class="body">
+                <p>
+                    Lindy Hop grew up in the ballrooms of Harlem. It's built on the swingout, with plenty of room for
+                    both dancers to make things up as they go.
+                </p>
+                <p><a class="video" href="https://www.youtube.com/watch?v=dH1pBCL4EhY">Watch me at Lindy Focus</a></p>
+            </div>
+        </section>
+
+        <section id="balboa" data-media="balboa">
+            <h3>Balboa</h3>
+            <p class="note">Southern California, 1930s</p>
+            <div class="body">
+                <p>
+                    Balboa comes from the packed dance floors of Southern California: a close embrace, smooth up top and
+                    busy at the feet.
+                </p>
+                <p><a class="video" href="https://www.youtube.com/watch?v=sQgrS7rHpNM">Watch the Balboa finals</a></p>
+            </div>
+        </section>
+
+        <section id="how-it-started" data-media="swing-photo">
+            <h3>How it started</h3>
+            <p class="note">A film in history class</p>
+            <div class="body">
+                <p>
+                    When I was in high school, my European History teacher played the film
+                    <a href="https://youtu.be/W7CLCYnhCjA?t=26" target="_blank" rel="noopener">Swing Kids</a> for the class.
+                    The exuberant, yet classy dance scenes planted the seeds for my new year's resolution 4 years later to
+                    look for classes.
+                </p>
+                <p>
+                    I've been obsessed ever since. Whether it's teaching, social dancing, competing, listening to the
+                    music, or just geeking out about its history, I just love everything about it.
+                </p>
+            </div>
+        </section>
+
+        <section id="instagram" data-media="lindy-2">
+            <h3>@blakethie</h3>
+            <p class="note">On Instagram</p>
+            <div class="body">
+                <p>See more of my dancing on Instagram.</p>
+                <p><a class="button" href="https://www.instagram.com/blakethie/" target="_blank" rel="me noopener">Follow @blakethie</a></p>
+            </div>
+        </section>
+
+        <section id="swing-cards" data-same-as="trading-cards"></section>
+    </section>
+
+    <section id="cocktails" data-prints="cocktails, cocktails-lemons">
+        <h2>Craft Cocktails</h2>
+
+        <section id="tiki" data-media="cocktails">
+            <h3>Tiki</h3>
+            <p class="note">Where it started</p>
+            <div class="body">
+                <p>
+                    Ever since I read the Smuggler's Cove book about tiki mixology, I've been hooked on craft cocktails and
+                    punches. While I certainly enjoy drinking them, I find it even more fulfilling to create and share them
+                    with friends.
+                </p>
+            </div>
+        </section>
+
+        <section id="missionarys-downfall" data-media="cocktails-lemons">
+            <h3>Missionary's Downfall</h3>
+            <p class="note">One of my favorites</p>
+            <div class="body">
+                <p>Scotty Schuder's version is one of my favorites to make for friends.</p>
+                <p><a class="button" href="https://punchdrink.com/recipes/scotty-schuders-missionarys-downfall/" target="_blank" rel="noopener">Get the recipe</a></p>
+            </div>
+        </section>
+
+        <section id="black-magic" data-media="cocktails">
+            <h3>Black Magic</h3>
+            <p class="note">A tribute to the Mai Kai</p>
+            <div class="body">
+                <p>Another favorite: the "Tribute" to the Mai Kai Black Magic.</p>
+                <p><a class="button" href="https://punchdrink.com/recipes/tribute-to-the-mai-kais-black-magic/" target="_blank" rel="noopener">Get the recipe</a></p>
+            </div>
+        </section>
+    </section>
+</main>
 </body>
 </html>

@@ -1,345 +1,478 @@
-/* General */
+@font-face {
+    font-family: 'Rita Smith';
+    src: url('fonts/RitaSmith.otf') format('opentype');
+    font-display: swap;
+}
+/* Libre Franklin by Impallari Type, SIL Open Font License 1.1 */
+@font-face {
+    font-family: 'Libre Franklin';
+    src: url('fonts/LibreFranklin-latin.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    --ink: #111;
+    --floor: #0d0d0e url('images/game-Tile.png');
+    --display: 'Rita Smith', Impact, sans-serif;
+}
+
 * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'RitaSmith';
 }
-@font-face {
-    font-family: 'RitaSmith';
-    src: url('fonts/RitaSmith.otf');
-}
-html, body {
-    height: 100%;
-    width: 100%;
-    overflow: hidden;
-}
-#wrapper {
-    height: 100%;
-    width: 100%;
+[hidden] {
+    display: none !important;
 }
 
-h1, h2, p {
-    text-align: center;
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: #0d0d0e;
 }
-h1 {
-    position: fixed;
+body {
+    font: 16px/1.5 'Libre Franklin', system-ui, sans-serif;
+    color: var(--ink);
 }
-h2 {
-    position: absolute;
-    z-index: 3;
-    -webkit-transition: color 1s, opacity 1s, left 1s, top 1s;
-    -moz-transition: color 1s, opacity 1s, left 1s, top 1s;
-    -o-transition: color 1s, opacity 1s, left 1s, top 1s;
-    -ms-transition: color 1s, opacity 1s, left 1s, top 1s;
-    transition: color 1s, opacity 1s, left 1s, top 1s;
+a {
+    color: inherit;
+    font-weight: 700;
+    text-underline-offset: 3px;
+}
+button {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    background: none;
     cursor: pointer;
-
-    font-size: 2em;
+}
+:focus-visible {
+    outline: 4px solid var(--ink);
+    outline-offset: 3px;
 }
 
-.quadrant {
+/* ---- The plain page, for when scripts or WebGL are missing ---- */
+
+#app {
+    display: none;
+}
+#content {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem;
+    background: #fff;
+    min-height: 100vh;
+}
+#content section {
+    margin-top: 2rem;
+}
+#content section section {
+    margin-left: 1rem;
+}
+#content section[data-same-as] {
+    display: none;
+}
+#content :is(h1, h2, h3, h4) {
+    font-family: var(--display);
+    font-weight: 400;
+    line-height: 1.1;
+}
+#content h1 { font-size: 3rem; }
+#content h2 { font-size: 2.4rem; }
+#content h3 { font-size: 1.7rem; }
+#content h4 { font-size: 1.3rem; }
+#content p + p {
+    margin-top: 0.7em;
+}
+#content ol {
+    padding-left: 1.5rem;
+}
+
+/* ---- The quadrants ---- */
+
+.quadrants #content {
+    display: none;
+}
+.quadrants,
+.quadrants body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+.quadrants #app {
+    display: block;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--floor);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+}
+.inset-probe {
     position: absolute;
-    width: 50%;
-    height: 50%;
-    /*border: 1px solid #000;*/
-}
-.subQuadrant {
-    background-color: #999;
-}
-#center {
-    width: 220px;
-    height: 40px;
-    background-color: white;
-    letter-spacing: 1px;
-    border: 3px groove black;
-    padding-left: 4px;
-    padding-right: 4px;
-    top: 50%;
-    left: 50%;
-    margin: -22px 0 0 -110px;
-    z-index: 3;
-
-    -webkit-box-shadow: 5px 5px 5px #000;
-    -o-box-shadow: 5px 5px 5px #000;
-    -ms-box-shadow: 5px 5px 5px #000;
-    box-shadow: 5px 5px 5px #000;
-
-    -webkit-transition: left 1s, top 1s, opacity 1s;
-    -moz-transition: left 1s, top 1s, opacity 1s;
-    -o-transition: left 1s, top 1s, opacity 1s;
-    -ms-transition: left 1s, top 1s, opacity 1s;
-    transition: left 1s, top 1s, opacity 1s;
+    visibility: hidden;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
-.quadrantCover {
+.layer {
     position: absolute;
-    width: 50%;
-    height: 50%;
-    z-index: 2;
-    -webkit-transition: left 1s, top 1s, width 1s, height 1s, opacity 1s;
-    -moz-transition: left 1s, top 1s, width 1s, height 1s, opacity 1s;
-    -o-transition: left 1s, top 1s, width 1s, height 1s, opacity 1s;
-    -ms-transition: left 1s, top 1s, width 1s, height 1s, opacity 1s;
-    transition: left 1s, top 1s, width 1s, height 1s, opacity 1s;
-    pointer-events: none;
+    inset: 0;
+    overflow: hidden;
+    outline: 0;
 }
-
-#topLeftCover {
-    background-color: #999;
-}
-#topRightCover {
-    background-color: #AAA;
-}
-#bottomLeftCover {
-    background-color: #BBB;
-}
-#bottomRightCover {
-    background-color: #CCC;
-}
-
-#background {
-    background-image: url("images/game-Tile.png");
+.layer > canvas {
     position: absolute;
     left: 0;
     top: 0;
     width: 100%;
     height: 100%;
-    z-index: -1;
+    pointer-events: none;
 }
 
-.quadrantContent {
+.tile {
     position: absolute;
+    overflow: hidden;
+}
+.tile .open {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    cursor: pointer;
+    -webkit-touch-callout: none;
+}
+.tile .open:focus-visible {
+    outline: 5px solid var(--ink);
+    outline-offset: -12px;
+    box-shadow: inset 0 0 0 7px #fff;
+}
+.title,
+.tile .note {
+    position: absolute;
+    left: 0;
+    top: 0;
+    -webkit-text-stroke: 9px var(--paper);
+    paint-order: stroke fill;
+    pointer-events: none;
+}
+/* layer.js places titles with a transform, starting from 100px type. */
+.title {
+    font: 400 100px/0.9 var(--display);
+    white-space: nowrap;
+    transform-origin: 0 50%;
+    will-change: transform;
+}
+.home .title {
+    text-align: center;
+    transform-origin: 50% 50%;
+}
+.tile .note {
+    font-size: clamp(14px, 1.25vw, 20px);
+    line-height: 1.35;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -webkit-text-stroke-width: 4px;
+}
+
+/* ---- Back ---- */
+
+.back {
+    position: absolute;
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    overflow: hidden;
+    background: var(--floor);
+    color: #fff;
+    font-family: var(--display);
+    line-height: 1;
+}
+.back i {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: none;
+    width: 1.05em;
+    height: 0.8em;
+    transition: transform 0.2s;
+}
+.back:hover i {
+    transform: scale(1.15);
+}
+.back.upright {
+    flex-direction: column;
+}
+.back.upright span {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+}
+.back:focus-visible {
+    outline: 4px solid #fff;
+    outline-offset: -10px;
+}
+
+/* ---- The nameplate ---- */
+
+.plate {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 400;
+    padding: 0.2em 0.5em 0.18em;
+    background: #fff;
+    border: 3px groove #000;
+    box-shadow: 5px 5px 0 #000;
+    font: 400 clamp(22px, 2.5vw, 40px)/1.1 var(--display);
+    letter-spacing: 1px;
+    text-align: center;
+    white-space: nowrap;
+    cursor: grab;
+}
+.plate .name {
+    display: block;
+    width: 100%;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: inherit;
+}
+.dragging,
+.dragging * {
+    cursor: grabbing !important;
+}
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0.1em 0 0.12em;
+}
+.pips {
+    display: flex;
+    gap: 4px;
+}
+.pips i {
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--ink);
+}
+.pips i.on {
+    background: var(--ink);
+}
+.pause {
+    position: relative;
+    width: 11px;
+    height: 10px;
+    flex: none;
+}
+/* A finger needs about 44px, but the button should stay as small as the pips. */
+.pause::before {
+    content: '';
+    position: absolute;
+    inset: -12px -20px -22px -8px;
+}
+.pause::after {
+    content: '';
+    position: absolute;
+    inset: 0 1px;
+    border: solid var(--ink);
+    border-width: 0 3px;
+}
+.pause.is-paused::after {
+    border-width: 5px 0 5px 9px;
+    border-color: transparent transparent transparent var(--ink);
+}
+.now-playing {
+    display: block;
+    max-width: 15em;
+    margin: 4px auto 2px;
+    padding: 5px 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: var(--ink);
+    color: #fff;
+    font: 600 14px/1.3 'Libre Franklin', sans-serif;
+    letter-spacing: 0;
+}
+.now-playing::before,
+.tracks li::before {
+    content: '';
+    display: inline-block;
+    width: 0.7em;
+    height: 0.75em;
+    margin-right: 0.6em;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.now-playing.is-playing::before,
+.tracks li.is-playing::before {
+    clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* ---- Full pages ---- */
+
+.has-more {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
+}
+.tile > .body {
+    position: absolute;
+    z-index: 2;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    outline: 0;
+    -webkit-user-select: text;
+    user-select: text;
+}
+.flow {
+    font-size: clamp(16px, 1.35vw, 21px);
+    line-height: 1.5;
+}
+.flow p + p,
+.flow p + ol {
+    margin-top: 0.75em;
+}
+.button,
+.flow .video {
+    display: inline-block;
+    padding: 0.6em 1.1em;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+.flow .video::before {
+    content: '';
+    display: inline-block;
+    width: 0.7em;
+    height: 0.8em;
+    margin-right: 0.6em;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.button:hover,
+.flow .video:hover {
+    background: #fff;
+    color: var(--ink);
+}
+.player {
+    position: absolute;
+    z-index: 3;
+    background: #000;
+}
+.player iframe {
     width: 100%;
     height: 100%;
-    z-index: inherit;
+    border: 0;
 }
 
-.topRight {
-    left: 50%;
+.tracks {
+    list-style: none;
 }
-.bottomLeft {
-    top: 50%;
-}
-.bottomRight {
-    left: 50%;
-    top: 50%;
-}
-#topLeftCover {}
-#topRightCover {}
-#bottomLeftCover {}
-#bottomRightCover {}
-#topLeftHeader {
-    left: 25%;
-    top: 25%;
-    margin: -17px 0 0 -41px;
-}
-#topRightHeader {
-    left: 75%;
-    top: 25%;
-    margin: -17px 0 0 -37px;
-}
-#bottomLeftHeader {
-    left: 25%;
-    top: 75%;
-    margin: -17px 0 0 -40px;
-}
-#bottomRightHeader {
-    left: 75%;
-    top: 75%;
-    margin: -17px 0 0 -51px;
-    width: 92px;
-}
-
-/* Games Quadrant */
-
-#topRightGameQuad {
-    background-image: url('images/godFighter-screenshot.png');
-    background-position: center;
-    background-repeat: no-repeat;
-}
-.gameTitleBlock {
-    margin: 25px;
-    height: 20%;
-}
-.gameLogo {
-    display: block;
-    max-height: 65%;
-    max-width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-}
-.gameSubTitle {
-    position: relative;
-    text-align: center;
-    top: 2px;
-    font-size: 20px;
-}
-.gameLaunchButton {
-    position: absolute;
-    background-color: rgba(200, 200, 200, .8);
-    border: 2px solid black;
-    left: 50%;
-    margin-left: -21px;
-    margin-top: 10px;
-    padding: 4px;
-    font-size: 20px;
-}
-.gameVideoButton {
-    position: relative;
-    background-color: rgba(200, 200, 200, .8);
-    border: 2px solid black;
-    left: 50%;
-    margin-left: -24px;
-    top: 60px;
-    padding: 4px;
-    font-size: 20px;
-}
-.textBoxWrapper {
-    position: absolute;
-    left: 10%;
-    width: 80%;
-    bottom: 5%;
-}
-.textBox {
-    background-color: rgba(200, 200, 200, .6);
-    padding: 8px;
-    padding-left: 10px;
-    padding-right: 10px;
-    font-size: 18px;
-}
-#godFighterQuadrant {
-    background-image: url(images/godFighter-screenshot.png);
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
-}
-#shiftQuadrant {
-    background-image: url(images/shift-screenshot.png);
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
-}
-#polyPongQuadrant {
-    background-image: url(images/polyPong-screenshot.png);
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
-}
-
-/* Music Quadrant */
-
-.blakeandkurtBackground {
-    background-image: url(images/blakeandkurt.png);
-    background-position: 50% 0%;
-    background-repeat: no-repeat;
-    background-size: cover;
-}
-.video {
-    position: absolute;
-    left: 5%;
-    top: 5%;
-    width: 90%;
-    height: 90%;
-}
-#trackQuadrantWrapper {
-    position: absolute;
-    top: 10%;
-    left: 10%;
-    width: 80%;
-    height: 80%;
-}
-#trackList {
-    width: 100%;
-    height: 75%;
-    bottom: 0%;
-    background-color: rgba(255, 255, 255, .5);
-    overflow-y: scroll;
-}
-#trackHeader {
-    color: #FFF;
-    width: 100%;
-}
-#musicPlayer {
-    position: initial !important;
-    width: 100%;
-    height: 30px;
-    padding-bottom: 5px;
-}
-
-.musicTrack {
+.tracks li {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.25em 0.5em;
+    border-bottom: 2px solid rgb(0 0 0 / 0.22);
     cursor: pointer;
-    background-color: #DDD;
-    padding: 5px;
-    margin: 5px;
-    -webkit-transition: background-color 500ms, color 250ms;
-    -moz-transition: background-color 500ms, color 250ms;
-    -o-transition: background-color 500ms, color 250ms;
-    -ms-transition: background-color 500ms, color 250ms;
-    transition: background-color 500ms, color 250ms;
 }
-.musicTrack:hover {
-    background-color: #888;
+.tracks li::before {
+    flex: none;
+}
+.tracks li:hover {
+    background: rgb(255 255 255 / 0.35);
+}
+.tracks li.chosen {
+    background: #fff;
+}
+.tracks a {
+    text-decoration: none;
+    line-height: 1.25;
+}
+.tracks span {
+    margin-left: auto;
+    padding-left: 1em;
+    font-size: 0.82em;
+    line-height: 1.25;
+    text-align: right;
+}
+.seek {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    min-height: 44px;
+    padding: 0 0.5em;
+}
+.seek input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    accent-color: var(--ink);
+    touch-action: none;
+}
+.seek span {
+    font-size: 0.82em;
+    font-variant-numeric: tabular-nums;
 }
 
-.playingTrack {
-    margin-bottom: 5px;
-}
+/* ---- The card ---- */
 
-.trackTitle {
-    font-size: 18px;
-}
-.trackArtist {
-    font-style: italic;
-    font-size: 16px;
-    text-align: left;
-}
-
-.selectedMusicTrack {
-    background-color: #000;
-    color: #FFF;
-}
-
-/* Swing Quadrant */
-#swingGeneral {
-    background-image: url(images/swingDancing.jpg);
-    background-position: 59% 32%;
-    background-repeat: no-repeat;
-    background-size: cover;
-}
-
-/* About Me Quadrant */
-
-#aboutMeGeneral {
-    background-image: url(images/blake-mePhoto.png);
-    background-position: 88% 50%;
-    background-size: cover;
-    background-repeat: no-repeat;
-}
-#aboutMeCocktails {
-    background-image: url(images/working-on-cocktails.png);
-    background-position: 50% 100%;
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-blend-mode: overlay;
-}
-#aboutMeGames {
-    background-image: url(images/blake-gamesPhoto.png);
-    background-position: 40% 50%;
-    background-repeat: no-repeat;
-    background-size: cover;
-}
-.fullWidthTextBoxWrapper {
+.card-holder {
     position: absolute;
-    bottom: 0%;
-    width: 100%;
+    inset: 0;
+    z-index: 500;
+    display: grid;
+    place-items: center;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
 }
-.ellipseGlowTextBox {
-    text-align: center;
-    background-image: -webkit-radial-gradient(#FFF, rgba(150,150,150,.3), rgba(0,0,0,0));
-    background-image: -moz-radial-gradient(#FFF, rgba(150,150,150,.3), rgba(0,0,0,0));
-    background-image: -ms-radial-gradient(#FFF, rgba(150,150,150,.3), rgba(0,0,0,0));
-    background-image: -o-radial-gradient(#FFF, rgba(150,150,150,.3), rgba(0,0,0,0));
-    background-image: radial-gradient(#FFF, rgba(150,150,150,.3), rgba(0,0,0,0));
-    padding: 50px;
-    font-size: 18px;
+.card {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    width: min(860px, 100%);
+    max-height: 100%;
+    overflow: auto;
+    background: #fff;
+    border: 3px groove #000;
+    box-shadow: 8px 8px 0 #000;
+    outline: 0;
+    touch-action: pan-y;
+    -webkit-user-select: text;
+    user-select: text;
+}
+.card img {
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    object-fit: cover;
+}
+.card-text {
+    padding: clamp(18px, 3vw, 36px);
+}
+.card h1 {
+    margin-bottom: 0.3em;
+    font: 400 clamp(34px, 4.5vw, 60px)/1 var(--display);
+    letter-spacing: 1px;
+}
+.card .button {
+    margin-top: 1.2em;
+}
+.card .button:hover {
+    background: #444;
+    color: #fff;
+}
+@media (max-aspect-ratio: 11/10) {
+    .card {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+    }
+    .card img {
+        height: 34vh;
+        min-height: 0;
+    }
 }
